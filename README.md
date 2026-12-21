@@ -1,6 +1,6 @@
 # GitLab CI/CD ChatOps Agent (n8n + MCP)
 
-An AI-driven ChatOps workflow for n8n that automatically debugs GitLab CI/CD pipeline failures using the Model Context Protocol (MCP) and OpenAI. 
+An AI-driven ChatOps workflow for n8n that automatically debugs GitLab CI/CD pipeline failures using the Model Context Protocol (MCP) and OpenAI.
 
 ![Architecture](architecture.png)
 
@@ -16,25 +16,44 @@ When a developer drops a failed GitLab Job URL into chat, this AI agent automati
 * [n8n](https://n8n.io/) instance (version supporting MCP & Advanced AI).
 * OpenAI API Key.
 * GitLab Personal/Project Access Token.
-* A configured GitLab MCP server.
+* Docker (to host the GitLab MCP server).
+
+## 🐳 Deploying the GitLab MCP Server (SSE Mode)
+This workflow uses the open-source [zereight/gitlab-mcp](https://github.com/zereight/gitlab-mcp) server running in SSE (Server-Sent Events) mode.
+
+Run the MCP server with Docker (replace the placeholders with your own values):
+
+```bash
+docker run -d --name gitlab-mcp \
+  -p 3002:3002 \
+  -e HOST="0.0.0.0" \
+  -e PORT="3002" \
+  -e SSE="true" \
+  -e SSE_AUTH_TOKEN="replace-with-a-strong-secret" \
+  -e GITLAB_PERSONAL_ACCESS_TOKEN="glpat-xxxxxxxxxxxxxxxxxxxx" \
+  -e GITLAB_API_URL="https://gitlab.example.com/api/v4" \
+  -e GITLAB_PERMISSION_MODE="readonly" \
+  -e USE_PIPELINE="true" \
+  zereight050/gitlab-mcp:latest
+```
+
+> **Note:** Setting `GITLAB_PERMISSION_MODE="readonly"` is recommended for troubleshooting agents so the AI can inspect logs and commits without modifying repositories.
 
 ## 📥 Installation
-1. Download the `workflow-template.json` file from this repository.
+1. Download `workflow-template.json` from this repository.
 2. Open your n8n instance and create a new workflow.
-3. Click the `...` menu in the top right corner and select **Import from File**, or simply paste the JSON directly onto the canvas.
-4. Configure your **OpenAI** and **GitLab MCP** credentials inside the nodes.
-5. Activate the workflow!
+3. Click the `...` menu in the top-right corner and select **Import from File** (or paste the JSON directly onto the canvas).
+4. Configure your **OpenAI** and **GitLab MCP** credentials (see below).
+5. Activate the workflow.
 
-## 🔌 Setting up the GitLab MCP Connection
-This workflow relies on the **GitLab MCP Server** connected via SSE (Server-Sent Events). After importing the template, you must configure the MCP credentials in n8n:
-
-1. In your n8n left sidebar, go to **Credentials** -> **Add Credential**.
+## 🔌 Setting up the GitLab MCP Connection in n8n
+1. In your n8n left sidebar, go to **Credentials** → **Add Credential**.
 2. Search for **MCP Client (SSE API)**.
-3. Configure the connection based on where your GitLab MCP server is hosted:
-   * **Server URL:** Enter the URL of your deployed GitLab MCP SSE endpoint.
-   * **Authentication:** Pass your GitLab Personal Access Token (PAT) or required headers as defined by your MCP server configuration.
+3. Enter your connection details:
+   * **SSE Endpoint:** `http://<your-mcp-host>:3002/sse`
+   * **Authentication / Header:** `Authorization: Bearer <your-SSE_AUTH_TOKEN>`
 4. Save the credential.
-5. Open the imported workflow, double-click any of the blue **MCP Client Tool** nodes (like `Search Repositories`), and select your newly created MCP credential from the dropdown. n8n will automatically fetch the available GitLab tools!
+5. Open the imported workflow, double-click each **MCP Client Tool** node, and select your newly created **GitLab MCP** credential from the dropdown.
 
 ## 💡 Customization
-You can modify the trigger node to connect to your preferred communication platform (Slack, Microsoft Teams, Rocket.Chat, Telegram, etc.) by replacing the standard Chat Trigger with the respective app trigger.
+You can replace the default **Chat Trigger** node with your preferred team messaging platform (Slack, Rocket.Chat, Microsoft Teams, Telegram, etc.).
