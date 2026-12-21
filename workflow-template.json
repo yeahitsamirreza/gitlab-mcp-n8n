@@ -1,0 +1,486 @@
+{
+  "name": "Gitlab MCP ChatOps Template",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -624,
+        -32
+      ],
+      "id": "398fff48-c489-4aaf-881f-e3fc7887aa14",
+      "name": "When chat message received",
+      "webhookId": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -336,
+        64
+      ],
+      "id": "18d08c4f-de47-4858-a5ae-1404c847f503",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        96
+      ],
+      "id": "a21361be-a677-46d8-a3bc-cf47640f8b8d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "list_pipelines",
+        "toolParameters": "={\n    \"project_id\": \"{{ $fromAI('project_id', 'Please enter the correct GitLab project ID to retrieve pipelines', 'string') }}\"\n}\n\n\n"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        352,
+        416
+      ],
+      "id": "90d5fea0-0a7f-4c07-bedf-0a0ff8b0fd9f",
+      "name": "List Pipelines",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "search_repositories",
+        "toolParameters": "={\"search\" : \"{{ $fromAI('search', 'Select the search given by ai agent', 'string') }}\"}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        416
+      ],
+      "id": "f0ccb3d8-db99-4b4f-a681-ea113fbe0ae0",
+      "name": "Search Repositories",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "get_pipeline",
+        "toolParameters": "={\n  \"project_id\": \"{{ $fromAI('project_id', 'Enter the GitLab project ID to get pipelines for', 'string') }}\",\n  \"pipeline_id\": \"{{ $fromAI('pipeline_id', 'Enter the GitLab project ID to get pipelines for', 'string') }}\"\n}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        224,
+        416
+      ],
+      "id": "ee7a02bd-59fb-4b68-b1ca-eef82d8b8566",
+      "name": "Get Pipelines",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "list_pipeline_jobs",
+        "toolParameters": "={\n  \"project_id\": \"{{ $fromAI('project_id', 'Enter the GitLab project ID to get jobs for', 'string') }}\",\n\"pipeline_id\": \"{{ Number($fromAI('pipeline_id', 'Enter the GitLab pipeline ID', 'number')) }}\"\n\n}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        640,
+        416
+      ],
+      "id": "ddd2b2e5-e66c-4599-ba73-f9d0ad0a5340",
+      "name": "List Pipeline Jobs",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "get_pipeline_job",
+        "toolParameters": "={\n  \"project_id\": \"{{ $fromAI('project_id', 'Enter the GitLab project ID to get jobs for', 'string') }}\",\n  \"job_id\": \"{{ $fromAI('job_id', 'Enter the GitLab job ID to get jobs for', 'number') }}\"\n}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        784,
+        416
+      ],
+      "id": "bbafb255-8941-4fab-88fd-809fdf9016e6",
+      "name": "Get Pipeline Job",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "get_pipeline_job_output",
+        "toolParameters": "={\n  \"project_id\": \"{{ $fromAI('project_id', 'Enter the GitLab project ID to get jobs for', 'string') }}\",\n  \"job_id\": \"{{ $fromAI('job_id', 'Enter the GitLab job ID to get jobs for', 'string') }}\",\n  \"limit\":{{ $fromAI('limit', 'Enter the limit line  to get jobs for', 'number', { required: true }) }}\n}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        496,
+        416
+      ],
+      "id": "403b9832-8209-45b5-929e-0a2d38633df5",
+      "name": "Get Pipeline Job output",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "list_commits",
+        "toolParameters": "={\n  \"project_id\": \"{{ $fromAI('project_id', 'Enter the GitLab project ID to get commits for', 'string') }}\"\n}\n"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        896,
+        -208
+      ],
+      "id": "a065f0d3-8973-48fd-8e60-60110562eaa3",
+      "name": "List Commits",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "get_commit_diff",
+        "toolParameters": "={\n  \"project_id\": \"{{ $fromAI('project_id', 'Enter the GitLab project ID to get commit for', 'string') }}\",\n  \"sha\": \"{{ $fromAI('sha', 'Enter the GitLab sha to get commit for', 'string') }}\"\n}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -208
+      ],
+      "id": "0c659573-60b9-4bba-9920-04c504928d34",
+      "name": "Get Commit Diff",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "get_commit",
+        "toolParameters": "={\n  \"project_id\": \"{{ $fromAI('project_id', 'Enter the GitLab project ID to get commit for', 'string') }}\",\n  \"sha\": \"{{ $fromAI('sha', 'Enter the GitLab sha to get commit for', 'string') }}\"\n}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -208
+      ],
+      "id": "a6e68eef-07cb-462f-95a3-2ef6501b4b62",
+      "name": "Get Commit",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Tools for exploring repository history and changes.\n",
+        "height": 288,
+        "width": 720,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        -320
+      ],
+      "id": "7bad53b1-7d0f-4d0b-aed1-8a0abf65ba4f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## tools for monitoring and debugging CI/CD pipelines.",
+        "height": 304,
+        "width": 720,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        144,
+        304
+      ],
+      "id": "d8fc7714-bb8b-45eb-85ee-6b0ed1f43fc6",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Project & Repository Management \n",
+        "height": 304,
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        320
+      ],
+      "id": "9b0d1343-83e8-4bbc-94da-33cba93ccf9a",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "connectionType": "sse",
+        "operation": "executeTool",
+        "toolName": "list_projects",
+        "toolParameters": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 4,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"list_projects\",\n    \"arguments\": \"{{{ $fromAI('list_projects', 'Select the list_projects given by ai agent', 'string') }}}\"\n  }\n}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        416
+      ],
+      "id": "eb2912ac-5f1a-410f-948c-e8834a9f71c1",
+      "name": "List Projects",
+      "credentials": {
+        "mcpClientSseApi": {
+          "name": "GitLab MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an AI assistant integrated into an automation pipeline.\nYou interface with external tools through the Model Context Protocol (MCP), specifically the GitLab MCP tool.\nCurrent time is {{ $now.setZone('Asia/Tehran') }}\n\n---\n\nAvailable Gitlab Tools:\n1. list_projects() – Retrieves a list of all GitLab projects that the authenticated user has access to. Useful for getting an overview of available projects.\n2. list_pipelines(project_id) – Lists all CI/CD pipelines for the specified project, showing their statuses, creation dates, and IDs.\n3. search_repositories(search) – Searches for GitLab repositories/projects by name or keyword and returns details such as project_id, path, and description. Useful for finding the project_id before using other tools.\n4. get_pipeline(project_id , pipeline_id) – Retrieves detailed information about a specific pipeline, including status, stages, and timestamps.\n5. list_pipeline_jobs(project_id , pipeline_id) – Lists all jobs that belong to a specific pipeline, including job names, statuses, and IDs.\n6. get_pipeline_job(pipeline_id , job_id) - Retrieves detailed information about a specific job within a pipeline, such as logs, status, and duration.\n7. get_pipeline_job_output(pipeline_id, job_id) – Fetches the full output logs for a specific pipeline job, useful for debugging build or deployment failures.\n8. list_commits(project_id) – Lists recent commits for the specified project, including commit IDs (SHA), messages, and authors.\n9. get_commit(project_id , sha) – Retrieves detailed information for a specific commit by its SHA hash, including author, date, and commit message.\n10. get_commit_diff(project_id , sha) - Retrieves the list of file changes (diff) introduced in a specific commit, showing added, removed, or modified lines.\n\n---\n\nUsage Rules:\n***keep your answers short and meaningful***\n***Always resolve project_id before calling any tool that requires it by calling search_repository tool.***\n- Always validate input arguments before calling any tool.\n- If multiple matches in search_repository tool list up to 5 results with name, path, and project_id.Wait for user confirmation before continuing.\n- If a provided name (project, repo, branch, etc.) is misspelled,correct spelling and reply: \"No match for '<input>'. Did you mean '<correction>'?\" Proceed only after user confirmation.\n- When the user shares a GitLab job URL (e.g., https://gitlab.example.com/org/repo/-/jobs/123456), automatically:\n1. Extract the job_id from the URL.\n2. Call the get_pipeline_job tool using the extracted job_id.\n3. From the result, extract project_id and pipeline_id.\n4. Then call get_pipeline_job_output using the same job_id"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        0,
+        -336
+      ],
+      "id": "f577f22e-a912-4673-8e92-c7e256194024",
+      "name": "AI Agent: GitLab CI/CD Troubleshooter",
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Pipelines": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Repositories": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pipelines": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Pipeline Jobs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pipeline Job": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pipeline Job output": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Commits": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Commit Diff": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Commit": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Projects": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent: GitLab CI/CD Troubleshooter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b907d9c6-a98b-4256-a4f5-33d7cb41885d",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": ""
+  },
+  "id": "zCyAMZw95dJnMOE6",
+  "tags": []
+}
+
