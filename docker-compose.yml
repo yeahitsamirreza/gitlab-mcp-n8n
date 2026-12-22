@@ -1,4 +1,23 @@
 services:
+  chatops-api:
+    build:
+      context: ./backend-go
+      dockerfile: Dockerfile
+    container_name: gitlab-mcp-chatops-api
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      MOCK_MODE: ${MOCK_MODE:-true}
+      GITLAB_BASE_URL: ${GITLAB_BASE_URL:-}
+      GITLAB_TOKEN: ${GITLAB_TOKEN:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      MAX_LOG_LINES: ${MAX_LOG_LINES:-150}
+    restart: unless-stopped
+
   chatops-ui:
     build:
       context: ./chatops-ui
@@ -6,4 +25,6 @@ services:
     container_name: gitlab-mcp-chatops-ui
     ports:
       - "3000:80"
+    depends_on:
+      - chatops-api
     restart: unless-stopped
