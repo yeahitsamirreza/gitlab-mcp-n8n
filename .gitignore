@@ -1,0 +1,4 @@
+node_modules/
+chatops-ui/dist/
+.env
+.DS_Store

@@ -57,3 +57,14 @@ docker run -d --name gitlab-mcp \
 
 ## 💡 Customization
 You can replace the default **Chat Trigger** node with your preferred team messaging platform (Slack, Rocket.Chat, Microsoft Teams, Telegram, etc.).
+
+## 💬 Running the ChatOps Web UI (Optional)
+This repository includes a React + TypeScript ChatOps panel packaged with Docker Compose.
+
+1. Start the UI:
+   ```bash
+   docker compose up -d --build
+   ```
+2. Open `http://localhost:3000` in your browser.
+3. In n8n, open the **When chat message received** node, enable **Make Chat Publicly Available**, add `http://localhost:3000` to **Allowed Origins (CORS)**, and copy the **Chat URL**.
+4. Paste the Chat URL into the UI settings bar and start troubleshooting failed GitLab jobs.

@@ -1,0 +1,9 @@
+services:
+  chatops-ui:
+    build:
+      context: ./chatops-ui
+      dockerfile: Dockerfile
+    container_name: gitlab-mcp-chatops-ui
+    ports:
+      - "3000:80"
+    restart: unless-stopped
